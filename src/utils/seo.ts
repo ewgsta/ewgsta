@@ -3,6 +3,26 @@ export interface BreadcrumbItem {
   path: string;
 }
 
+/** Converts a root-relative path (or an already absolute URL) to an absolute URL. */
+export function absoluteUrl(pathOrUrl: string, base: string): string {
+  const value = String(pathOrUrl ?? '').trim();
+  if (!value) return '';
+  if (/^https?:\/\//i.test(value)) return value;
+  const baseUrl = base.replace(/\/$/, '');
+  return new URL(value.startsWith('/') ? value : `/${value}`, `${baseUrl}/`).toString();
+}
+
+/** Builds a canonical page URL and keeps the trailing slash consistent. */
+export function pageUrl(pathname: string, base: string): string {
+  const clean = (String(pathname ?? '/').split(/[?#]/)[0] || '/').replace(/\/+$/, '');
+  return absoluteUrl(`${clean}/`, base);
+}
+
+/** Approximate word count used for article structured data. */
+export function wordCount(text: string): number {
+  return stripMarkdown(text).split(/\s+/).filter(Boolean).length;
+}
+
 /** Truncates text to ~max chars, cutting at a word boundary and appending an ellipsis. */
 export function truncate(text: string, max = 160): string {
   const clean = String(text ?? '').replace(/\s+/g, ' ').trim();

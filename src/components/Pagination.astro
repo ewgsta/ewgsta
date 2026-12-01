@@ -7,6 +7,7 @@ interface Props {
 
 const { basePath, currentPage, totalPages } = Astro.props;
 const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+const root = basePath.replace(/\/+$/, '');
 ---
 
 {
@@ -14,7 +15,7 @@ const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
     <nav class="pagination" aria-label="Pagination">
       {
         pages.map((page) => {
-          const href = page === 1 ? basePath : `${basePath}/${page}`;
+          const href = page === 1 ? `${root}/` : `${root}/${page}/`;
           return (
             <a
               href={href}

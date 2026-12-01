@@ -17,6 +17,7 @@ export async function getPosts(): Promise<PostView[]> {
   const site = await getSite();
   const posts = await getCollection('posts');
   return posts
+    .filter((post) => !post.data.draft)
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
     .map((post) => ({
       ...post,

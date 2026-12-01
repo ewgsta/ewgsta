@@ -1,10 +1,10 @@
 ---
+import Icon from './Icon.astro';
 import { getSite, url } from '../data/site';
 
 const site = await getSite();
-const projectsUrl = url(`/${site.projectsSlug}`);
-const postsUrl = url(`/${site.postsSlug}`);
 const rssUrl = url('/rss.xml');
+const isExternal = (value: string) => /^https?:\/\//i.test(value);
 ---
 
 <footer>
@@ -14,12 +14,12 @@ const rssUrl = url('/rss.xml');
 
   <div class="footer-actions">
     <nav class="footer-nav" aria-label="Footer navigation">
-      <a href="https://status.ewgsta.me" target="_blank" rel="noopener noreferrer" aria-label="Status" class="footer-status">
-        <i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>
+      <a href="https://status.ewgsta.me" target="_blank" rel="noopener noreferrer" aria-label="Service status" class="footer-status">
+        <Icon name="heart-pulse" size={16} />
         Status
       </a>
       <a href={rssUrl} class="footer-rss" aria-label="RSS feed">
-        <i class="fa-solid fa-rss" aria-hidden="true"></i>
+        <Icon name="rss" size={16} />
         RSS
       </a>
     </nav>
@@ -29,23 +29,25 @@ const rssUrl = url('/rss.xml');
         site.socialLinks.map((link) => (
           <li>
             {link.isCopyable ? (
-              <a
-                href="#"
+              <button
+                type="button"
                 class="social-copy"
                 data-copy={link.copyValue || link.url}
-                title={link.label || link.platform}
+                aria-label={`Copy ${link.label}`}
+                title={link.label}
               >
-                <i class={link.platform} aria-hidden="true"></i>
+                <Icon name={link.icon} size={18} />
                 <span class="copy-tooltip">Copied!</span>
-              </a>
+              </button>
             ) : (
               <a
                 href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={link.label || link.platform}
+                target={isExternal(link.url) ? '_blank' : undefined}
+                rel={isExternal(link.url) ? 'me noopener noreferrer' : undefined}
+                title={link.label}
+                aria-label={link.label}
               >
-                <i class={link.platform} aria-hidden="true"></i>
+                <Icon name={link.icon} size={18} />
               </a>
             )}
           </li>
@@ -56,25 +58,26 @@ const rssUrl = url('/rss.xml');
 </footer>
 
 <button class="back-to-top" aria-label="Back to top" aria-hidden="true" tabindex="-1">
-  <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+  <Icon name="arrow-up" size={20} />
 </button>
 
 <script>
   const btn = document.querySelector<HTMLButtonElement>('.back-to-top');
   if (btn) {
-    const toggle = () => btn.classList.toggle('visible', window.scrollY > 400);
-    // lenis scroll eventini de dinle (lenis scrollY'yi window.scrollY'ye yansıtıyor)
+    const toggle = () => {
+      const visible = window.scrollY > 400;
+      btn.classList.toggle('visible', visible);
+      btn.setAttribute('aria-hidden', String(!visible));
+      btn.tabIndex = visible ? 0 : -1;
+    };
     window.addEventListener('scroll', toggle, { passive: true });
-    document.addEventListener('scroll', toggle, { passive: true } as any);
     toggle();
-    // click lenis tarafından BaseLayout'ta yönetiliyor, fallback olarak native smooth
     btn.addEventListener('click', () => {
-      const lenis = (window as any).__lenis;
-      if (!lenis) window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
 
-  document.querySelectorAll('a[data-copy]').forEach((el) => {
+  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((el) => {
     el.addEventListener('click', (e) => {
       e.preventDefault();
       const value = el.getAttribute('data-copy') || '';

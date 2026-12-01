@@ -7,7 +7,7 @@ import Pagination from '../../components/Pagination.astro';
 import { getPosts, POSTS_PER_PAGE } from '../../data/posts';
 import { slicePage, totalPages } from '../../data/pagination';
 import { url, getSite } from '../../data/site';
-import { listDescription } from '../../utils/seo';
+import { listDescription, pageUrl } from '../../utils/seo';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths = (async () => {
@@ -29,13 +29,13 @@ const itemListJsonLd = {
   itemListElement: slice.items.map((post, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    url: new URL(url(`/${site.postsSlug}/${post.slug}`), site.siteUrl).toString(),
+    url: pageUrl(url(`/${site.postsSlug}/${post.slug}`), site.siteUrl),
   })),
 };
 ---
 
 <Layout
-  title={site.viewAllPostsLabel}
+  title={`${site.viewAllPostsLabel} - Page ${page}`}
   description={listDescription(
     site.viewAllPostsLabel,
     site.siteTitle,

@@ -7,7 +7,7 @@ import Pagination from '../../components/Pagination.astro';
 import { getPosts, POSTS_PER_PAGE } from '../../data/posts';
 import { slicePage } from '../../data/pagination';
 import { url, getSite } from '../../data/site';
-import { listDescription } from '../../utils/seo';
+import { listDescription, pageUrl } from '../../utils/seo';
 
 const [site, all] = await Promise.all([getSite(), getPosts()]);
 const slice = slicePage(all, 1, POSTS_PER_PAGE);
@@ -17,7 +17,7 @@ const itemListJsonLd = {
   itemListElement: slice.items.map((post, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    url: new URL(url(`/${site.postsSlug}/${post.slug}`), site.siteUrl).toString(),
+    url: pageUrl(url(`/${site.postsSlug}/${post.slug}`), site.siteUrl),
   })),
 };
 ---
@@ -29,6 +29,7 @@ const itemListJsonLd = {
     site.siteTitle,
     all.map((p) => p.data.title)
   )}
+  noIndex={all.length === 0}
   breadcrumb={[{ name: site.viewAllPostsLabel, path: `/${site.postsSlug}` }]}
   jsonLd={itemListJsonLd}
 >

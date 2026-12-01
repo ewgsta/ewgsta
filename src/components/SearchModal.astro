@@ -1,12 +1,20 @@
 ---
+import Icon from './Icon.astro';
 import { getSite } from '../data/site';
 
 const site = await getSite();
 ---
 
+<template id="tpl-icon-post"><Icon name="file-text" size={18} /></template>
+<template id="tpl-icon-project"><Icon name="code" size={18} /></template>
+<template id="tpl-icon-enter"><Icon name="arrow-right" size={16} class="result-enter-icon" /></template>
+
 <div
   id="search-modal"
   class="search-modal-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search"
   hidden
   data-posts-slug={site.postsSlug}
   data-projects-slug={site.projectsSlug}
@@ -16,23 +24,29 @@ const site = await getSite();
 >
   <div class="search-modal-content">
     <div class="search-input-wrapper">
-      <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+      <Icon name="search" size={18} class="search-icon" />
       <input
         type="text"
         id="search-input"
         class="search-input"
         placeholder={site.searchPlaceholder}
+        aria-label="Search posts and projects"
         autocomplete="off"
         spellcheck="false"
       />
       <span class="search-badge">ESC</span>
     </div>
 
-    <ul class="search-results-list" id="search-results"></ul>
+    <ul class="search-results-list" id="search-results" aria-label="Search results"></ul>
     <div class="search-empty-state" id="search-empty">
       <p>{site.searchEmptyState}</p>
     </div>
-    <div class="search-no-results" id="search-no-results" hidden></div>
+    <div
+      class="search-no-results"
+      id="search-no-results"
+      aria-live="polite"
+      hidden
+    ></div>
   </div>
 </div>
 
@@ -65,10 +79,16 @@ const site = await getSite();
   const noResultsTemplate =
     modal?.getAttribute('data-no-results') || 'No results found for "{query}"';
 
+  function iconHtml(id: string): string {
+    const template = document.getElementById(id) as HTMLTemplateElement | null;
+    return template?.innerHTML || '';
+  }
+
   let index: SearchItem[] = [];
   let items: SearchItem[] = [];
   let selected = 0;
   let loaded = false;
+  let previouslyFocused: HTMLElement | null = null;
 
   function escapeHtml(value: string): string {
     return String(value)
@@ -92,13 +112,14 @@ const site = await getSite();
 
   function open(): void {
     if (!modal || !input) return;
+    previouslyFocused = document.activeElement as HTMLElement | null;
     loadIndex();
     modal.classList.remove('closing');
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     input.value = '';
     runSearch('');
-    setTimeout(() => input.focus(), 30);
+    setTimeout(() => input.focus({ preventScroll: true }), 30);
   }
 
   function close(): void {
@@ -109,6 +130,7 @@ const site = await getSite();
       modal.hidden = true;
       input?.blur();
       document.body.style.overflow = '';
+      previouslyFocused?.focus({ preventScroll: true });
     };
     modal.addEventListener(
       'animationend',
@@ -168,9 +190,7 @@ const site = await getSite();
         'search-result-item' + (i === selected ? ' selected' : '');
       li.innerHTML =
         '<div class="result-icon">' +
-        `<i class="${
-          item.type === 'post' ? 'fa-solid fa-file-lines' : 'fa-solid fa-code'
-        }" aria-hidden="true"></i>` +
+        iconHtml(item.type === 'post' ? 'tpl-icon-post' : 'tpl-icon-project') +
         '</div>' +
         '<div class="result-info">' +
         `<div class="result-title">${escapeHtml(item.title)}` +
@@ -181,9 +201,7 @@ const site = await getSite();
           ? `<div class="result-desc">${escapeHtml(item.description)}</div>`
           : '') +
         '</div>' +
-        (i === selected
-          ? '<i class="fa-solid fa-arrow-right result-enter-icon" aria-hidden="true"></i>'
-          : '');
+        (i === selected ? iconHtml('tpl-icon-enter') : '');
       li.addEventListener('click', () => select(i));
       li.addEventListener('mouseenter', () => setSelected(i));
       listEl.appendChild(li);
@@ -201,7 +219,7 @@ const site = await getSite();
     if (!item) return;
     close();
     const slug = item.type === 'post' ? postsSlug : projectsSlug;
-    window.location.href = `${BASE}/${slug}/${item.slug}`;
+    window.location.href = `${BASE}/${slug}/${item.slug}/`;
   }
 
   window.addEventListener('keydown', (e) => {

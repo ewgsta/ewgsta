@@ -1,3 +1,4 @@
+@import './fonts.css';
 @import 'highlight.js/styles/github-dark.css';
 
 :root {
@@ -89,6 +90,8 @@ html {
   -moz-osx-font-smoothing: grayscale;
   overflow-y: scroll;
   text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
 }
 
 * {
@@ -101,13 +104,6 @@ html {
   display: none !important;
 }
 
-/* Smooth theme transitions across the whole page */
-*,
-*::before,
-*::after {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
-}
-
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -115,6 +111,30 @@ body {
   line-height: 1.7;
   min-height: 100vh;
   font-feature-settings: "rlig" 1, "calt" 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Keyboard users can bypass the header and jump straight to content. */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  z-index: 10000;
+  padding: 10px 16px;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .container {
@@ -228,6 +248,18 @@ header {
 .header-icons button:hover {
   background: var(--accent);
   color: var(--foreground);
+}
+
+#theme-toggle .icon-sun {
+  display: none;
+}
+
+[data-theme='light'] #theme-toggle .icon-moon {
+  display: none;
+}
+
+[data-theme='light'] #theme-toggle .icon-sun {
+  display: block;
 }
 
 /* ========================================
@@ -430,7 +462,10 @@ hr.divider {
   transform: translateY(3px);
 }
 
-.social-row a {
+.social-row a,
+.social-row button,
+.footer-social a,
+.footer-social button {
   color: var(--muted-foreground);
   display: inline-flex;
   align-items: center;
@@ -438,13 +473,24 @@ hr.divider {
   width: 36px;
   height: 36px;
   border-radius: var(--radius);
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
   position: relative;
   font-size: 1.2rem;
   line-height: 1;
 }
 
-.social-row a:hover {
+.social-row button,
+.footer-social button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.social-row a:hover,
+.social-row button:hover,
+.footer-social a:hover,
+.footer-social button:hover {
   color: var(--foreground);
   background: var(--accent);
 }
@@ -545,7 +591,8 @@ footer {
   display: inline-flex;
 }
 
-.footer-social a {
+.footer-social a,
+.footer-social button {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -554,12 +601,13 @@ footer {
   height: 32px;
   border-radius: var(--radius);
   color: var(--muted-foreground);
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
   font-size: 1.1rem;
   line-height: 1;
 }
 
-.footer-social a:hover {
+.footer-social a:hover,
+.footer-social button:hover {
   color: var(--foreground);
   background: var(--accent);
   text-decoration: none;
@@ -809,6 +857,7 @@ footer {
 
 .markdown-content img {
   max-width: 100%;
+  height: auto;
   border-radius: var(--radius);
   margin: 24px 0;
   border: 1px solid var(--border);
@@ -1043,24 +1092,6 @@ footer {
   font-size: 0.875rem;
 }
 
-/* Lenis - Lokomotif kaydırma (smooth scroll) */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
-
 /* Metin seçilebilir kalsın ama cursor text'e dönüşmesin */
 body,
 p,
@@ -1110,5 +1141,20 @@ blockquote,
     padding-top: 10vh;
     padding-left: 12px;
     padding-right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

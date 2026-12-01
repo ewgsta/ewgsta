@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
 import { url } from '../data/site';
 ---
 
@@ -8,7 +9,7 @@ import { url } from '../data/site';
     <h1 class="post-detail-title">404</h1>
     <p class="quote-text">Page not found.</p>
     <a href={url('/')} class="read-more-link">
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      <Icon name="arrow-left" size={16} />
       Back to Home
     </a>
   </section>

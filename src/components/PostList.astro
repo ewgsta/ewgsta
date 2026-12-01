@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import SectionHeader from './SectionHeader.astro';
 import PostItem from './PostItem.astro';
 import { url, getSite } from '../data/site';
@@ -22,6 +23,6 @@ const site = await getSite();
   </ul>
   <a href={url(`/${site.postsSlug}`)} class="read-more-link">
     {site.readMoreLabel}
-    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    <Icon name="arrow-right" size={16} />
   </a>
 </section>

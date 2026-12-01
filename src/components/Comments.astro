@@ -4,7 +4,18 @@
 
 <script>
   const el = document.getElementById('giscus');
-  if (el) {
+  let loaded = false;
+
+  function themeName(): string {
+    return document.documentElement.getAttribute('data-theme') === 'light'
+      ? 'light'
+      : 'dark';
+  }
+
+  function loadComments(): void {
+    if (!el || loaded) return;
+    loaded = true;
+
     const s = document.createElement('script');
     s.src = 'https://giscus.app/client.js';
     s.async = true;
@@ -18,9 +29,39 @@
     s.setAttribute('data-reactions-enabled', '1');
     s.setAttribute('data-emit-metadata', '0');
     s.setAttribute('data-input-position', 'top');
-    s.setAttribute('data-theme', 'preferred_color_scheme');
+    s.setAttribute('data-theme', themeName());
     s.setAttribute('data-lang', 'en');
     s.setAttribute('data-loading', 'lazy');
     el.appendChild(s);
   }
+
+  // Defer the third-party iframe until the comments area is close to the
+  // viewport. This keeps it out of the critical path on article pages.
+  if ('IntersectionObserver' in window && el) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          loadComments();
+        }
+      },
+      { rootMargin: '800px 0px' }
+    );
+    observer.observe(el);
+  } else {
+    loadComments();
+  }
+
+  // Keep the embedded giscus theme in sync with the site theme toggle.
+  new MutationObserver(() => {
+    if (!loaded) return;
+    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+    frame?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: themeName() } } },
+      'https://giscus.app'
+    );
+  }).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
 </script>

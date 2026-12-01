@@ -2,11 +2,47 @@ import { getCollection } from 'astro:content';
 
 export interface SocialLink {
   platform: string;
+  icon: string;
   url: string;
   isCopyable?: boolean;
   copyValue?: string;
   label?: string;
   priority: number;
+}
+
+const platformIcons: Record<string, string> = {
+  'fa-brands fa-github': 'github',
+  'fa-brands fa-bluesky': 'bluesky',
+  'fa-brands fa-dev': 'devdotto',
+  'fa-brands fa-reddit': 'reddit',
+  'fa-brands fa-discord': 'discord',
+  'fa-solid fa-envelope': 'mail',
+  'fa-solid fa-rss': 'rss',
+  'fa-solid fa-globe': 'globe',
+};
+
+const platformLabels: Record<string, string> = {
+  'fa-brands fa-github': 'GitHub',
+  'fa-brands fa-bluesky': 'Bluesky',
+  'fa-brands fa-dev': 'Dev.to',
+  'fa-brands fa-reddit': 'Reddit',
+  'fa-brands fa-discord': 'Discord',
+  'fa-solid fa-envelope': 'Email',
+  'fa-solid fa-rss': 'RSS',
+  'fa-solid fa-globe': 'Website',
+};
+
+function resolveIcon(platform: string): string {
+  return platformIcons[platform] ?? platform.replace(/^fa-(solid|regular|brands)\s+fa-/, '');
+}
+
+function resolveLabel(platform: string): string {
+  if (platformLabels[platform]) return platformLabels[platform];
+  const raw = platform.replace(/^fa-(solid|regular|brands)\s+fa-/, '');
+  return raw
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
 }
 
 export interface SiteData {
@@ -93,13 +129,18 @@ export async function getSite(): Promise<SiteData> {
 function parseLinks(raw: any[]): SocialLink[] {
   return raw
     .filter((l) => l && typeof l === 'object')
-    .map((l) => ({
-      platform: String(l.platform ?? ''),
-      url: String(l.url ?? '#'),
-      isCopyable: Boolean(l.isCopyable),
-      copyValue: l.copyValue ? String(l.copyValue) : String(l.url ?? ''),
-      priority: Number.isFinite(Number(l.priority)) ? Number(l.priority) : 0,
-    }));
+    .map((l) => {
+      const platform = String(l.platform ?? '');
+      return {
+        platform,
+        icon: resolveIcon(platform),
+        label: platformLabels[platform] ?? resolveLabel(platform),
+        url: String(l.url ?? '#'),
+        isCopyable: Boolean(l.isCopyable),
+        copyValue: l.copyValue ? String(l.copyValue) : String(l.url ?? ''),
+        priority: Number.isFinite(Number(l.priority)) ? Number(l.priority) : 0,
+      };
+    });
 }
 
 function resolveLinks(raw: Record<string, any>): SocialLink[] {
@@ -119,10 +160,16 @@ function resolveLinks(raw: Record<string, any>): SocialLink[] {
   return links.sort((a, b) => b.priority - a.priority);
 }
 
-/** Builds a BASE-aware absolute-ish URL (works on GitHub Pages and custom domains). */
+/**
+ * Builds a BASE-aware URL (works on GitHub Pages and custom domains).
+ * Page routes get a trailing slash so internal links match the canonical URL
+ * and avoid an extra redirect; file links keep their extension untouched.
+ */
 export function url(path: string): string {
   const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
-  return `${base}/${String(path).replace(/^\//, '')}`;
+  const value = `${base}/${String(path).replace(/^\//, '')}`;
+  const isFile = /\.[a-z0-9]+$/i.test(value.split(/[?#]/)[0]);
+  return isFile || value.endsWith('/') ? value : `${value}/`;
 }
 
 export function formatDate(date: Date, siteLanguage: string): string {

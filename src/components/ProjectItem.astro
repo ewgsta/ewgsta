@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { url, getSite } from '../data/site';
 
 interface Props {
@@ -41,7 +42,7 @@ const detailHref = slug ? url(`/${site.projectsSlug}/${slug}`) : null;
             class="project-readmore"
             aria-label={`${name} details`}
           >
-            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            <Icon name="arrow-right" size={14} />
           </a>
         )
       }

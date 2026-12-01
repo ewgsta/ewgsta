@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { url, getSite } from '../data/site';
 
 const site = await getSite();
@@ -7,7 +8,7 @@ const site = await getSite();
 <header>
   <div class="brand-group">
     <div class="logo-img">
-      <a href={url('/')}>
+      <a href={url('/')} aria-label={site.siteTitle}>
         <img
           src={url('/avatar.webp')}
           srcset={`${url('/avatar-80.webp')} 1x, ${url('/avatar.webp')} 2x`}
@@ -27,10 +28,11 @@ const site = await getSite();
 
   <div class="header-icons">
     <button type="button" id="search-btn" aria-label="Search">
-      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <Icon name="search" size={18} />
     </button>
-    <button type="button" id="theme-toggle" aria-label="Toggle theme">
-      <i id="theme-icon" class="fa-regular fa-moon" aria-hidden="true"></i>
+    <button type="button" id="theme-toggle" aria-label="Toggle color theme">
+      <Icon name="moon" size={18} class="icon-moon" />
+      <Icon name="sun" size={18} class="icon-sun" />
     </button>
   </div>
 </header>
@@ -38,29 +40,19 @@ const site = await getSite();
 <script>
   const root = document.documentElement;
   const toggle = document.getElementById('theme-toggle');
-  const icon = document.getElementById('theme-icon');
   const searchBtn = document.getElementById('search-btn');
 
   function currentTheme() {
     return root.getAttribute('data-theme') || 'dark';
   }
 
-  function applyIcon() {
-    if (!icon) return;
-    icon.className =
-      currentTheme() === 'dark' ? 'fa-regular fa-moon' : 'fa-regular fa-sun';
-  }
-
   toggle?.addEventListener('click', () => {
     const next = currentTheme() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     localStorage.setItem('theme', next);
-    applyIcon();
   });
 
   searchBtn?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('search:open'));
   });
-
-  applyIcon();
 </script>

@@ -1,7 +1,9 @@
 ---
+import Icon from './Icon.astro';
 import { getSite } from '../data/site';
 
 const site = await getSite();
+const isExternal = (value: string) => /^https?:\/\//i.test(value);
 ---
 
 <section>
@@ -15,23 +17,25 @@ const site = await getSite();
       site.socialLinks.length > 0 ? (
         site.socialLinks.map((link) =>
           link.isCopyable ? (
-            <a
+            <button
+              type="button"
               class="social-copy"
-              href="#"
               data-copy={link.copyValue || link.url}
-              title={link.platform}
+              aria-label={`Copy ${link.label}`}
+              title={link.label}
             >
-              <i class={link.platform} aria-hidden="true"></i>
+              <Icon name={link.icon} size={20} />
               <span class="copy-tooltip">Copied!</span>
-            </a>
+            </button>
           ) : (
             <a
               href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={link.label || link.platform}
+              target={isExternal(link.url) ? '_blank' : undefined}
+              rel={isExternal(link.url) ? 'me noopener noreferrer' : undefined}
+              title={link.label}
+              aria-label={link.label}
             >
-              <i class={link.platform} aria-hidden="true"></i>
+              <Icon name={link.icon} size={20} />
             </a>
           )
         )
@@ -41,18 +45,3 @@ const site = await getSite();
     }
   </div>
 </section>
-
-<script>
-  document.querySelectorAll('a[data-copy]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      const value = el.getAttribute('data-copy') || '';
-      navigator.clipboard?.writeText(value);
-      const tip = el.querySelector('.copy-tooltip');
-      if (tip) {
-        tip.classList.add('visible');
-        setTimeout(() => tip.classList.remove('visible'), 2000);
-      }
-    });
-  });
-</script>

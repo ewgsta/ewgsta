@@ -1,6 +1,9 @@
 import type { APIRoute } from 'astro';
 import { getPosts } from '../data/posts';
 import { getProjects } from '../data/projects';
+import { stripMarkdown } from '../utils/seo';
+
+export const prerender = true;
 
 export const GET: APIRoute = async () => {
   const [posts, projects] = await Promise.all([getPosts(), getProjects()]);
@@ -11,18 +14,21 @@ export const GET: APIRoute = async () => {
       slug: post.slug,
       title: post.data.title,
       description: post.data.description,
-      content: (post.body ?? '').slice(0, 2000),
+      content: stripMarkdown(post.body ?? '').slice(0, 3000),
     })),
     ...projects.map((project) => ({
       type: 'project',
       slug: project.slug,
       title: project.data.title,
       description: project.data.description,
-      content: (project.body ?? '').slice(0, 2000),
+      content: stripMarkdown(project.body ?? '').slice(0, 3000),
     })),
   ];
 
   return new Response(JSON.stringify(items), {
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex',
+    },
   });
 };

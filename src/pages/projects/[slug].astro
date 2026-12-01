@@ -1,10 +1,12 @@
 ---
 import Layout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
 import BackLink from '../../components/BackLink.astro';
 import Comments from '../../components/Comments.astro';
 import { getProjects } from '../../data/projects';
 import { render } from 'astro:content';
 import { url, getSite } from '../../data/site';
+import { absoluteUrl, pageUrl, toISODate } from '../../utils/seo';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths = (async () => {
@@ -18,13 +20,47 @@ export const getStaticPaths = (async () => {
 const { project } = Astro.props;
 const site = await getSite();
 const { Content } = await render(project);
+
+const projectUrl = pageUrl(
+  url(`/${site.projectsSlug}/${project.slug}`),
+  site.siteUrl
+);
+const personId = `${absoluteUrl('/', site.siteUrl)}#person`;
+const projectJsonLd: Record<string, unknown> = {
+  '@type': 'SoftwareSourceCode',
+  '@id': `${projectUrl}#software`,
+  name: project.data.title,
+  description: project.data.description,
+  url: projectUrl,
+  codeRepository:
+    project.data.link && /github\.com/i.test(project.data.link)
+      ? project.data.link
+      : undefined,
+  sameAs:
+    project.data.link &&
+    project.data.link !== '#' &&
+    !/github\.com/i.test(project.data.link)
+      ? [project.data.link]
+      : undefined,
+  programmingLanguage: project.data.tech.length
+    ? project.data.tech
+    : undefined,
+  author: { '@id': personId },
+  mainEntityOfPage: { '@id': `${projectUrl}#webpage` },
+  inLanguage: site.siteLanguage,
+  dateModified: project.data.updated
+    ? toISODate(project.data.updated)
+    : undefined,
+};
 ---
 
 <Layout
   title={project.data.title}
   description={project.data.description}
   body={project.body}
+  keywords={project.data.tech}
   breadcrumb={[{ name: site.viewAllProjectsLabel, path: `/${site.projectsSlug}` }]}
+  jsonLd={projectJsonLd}
 >
   <article class="content-page">
     <BackLink
@@ -55,8 +91,8 @@ const { Content } = await render(project);
             rel="noopener noreferrer"
             class="project-visit"
           >
-            <i class="fa-brands fa-github" aria-hidden="true"></i>
-            View on Github
+            <Icon name="github" size={16} />
+            View on GitHub
           </a>
         )
       }

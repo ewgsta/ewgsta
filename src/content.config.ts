@@ -9,6 +9,9 @@ const posts = defineCollection({
     thumbnail: z.string().nullable().optional(),
     layout: z.string().default('blog'),
     date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
+    keywords: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
   }),
 });
 
@@ -21,6 +24,8 @@ const projects = defineCollection({
     featured: z.boolean().default(false),
     priority: z.number().int().default(0),
     tech: z.array(z.string()).default([]),
+    updated: z.coerce.date().optional(),
+    draft: z.boolean().default(false),
   }),
 });
 

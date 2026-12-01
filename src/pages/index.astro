@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
 import SocialSection from '../components/SocialSection.astro';
 import Divider from '../components/Divider.astro';
 import ProjectList from '../components/ProjectList.astro';
@@ -31,14 +32,16 @@ const pinnedProjects = projects
   }));
 ---
 
-<Layout>
+<Layout
+  seoTitle={`${site.siteTitle} — Software Engineer & Open-source Developer`}
+>
   <SocialSection />
   <Divider />
   <ProjectList projects={pinnedProjects} />
   <div class="view-all">
     <a href={url(`/${site.projectsSlug}`)} class="read-more-link">
       {site.viewAllProjectsLabel}
-      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      <Icon name="arrow-right" size={16} />
     </a>
   </div>
   {recentPosts.length > 0 && (

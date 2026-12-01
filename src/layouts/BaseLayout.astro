@@ -2,13 +2,22 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
+import interLatin from '../assets/fonts/inter-latin.woff2?url';
+import jetbrainsLatin from '../assets/fonts/jetbrains-mono-latin.woff2?url';
 import { getSite, url } from '../data/site';
-import { buildDescription, toISODate } from '../utils/seo';
+import {
+  absoluteUrl,
+  buildDescription,
+  pageUrl,
+  toISODate,
+  wordCount as countWords,
+} from '../utils/seo';
 import type { BreadcrumbItem } from '../utils/seo';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
+  seoTitle?: string;
   description?: string;
   body?: string;
   image?: string | null;
@@ -17,12 +26,14 @@ interface Props {
   publishedTime?: Date | string;
   modifiedTime?: Date | string;
   author?: string;
+  keywords?: string[] | string;
   breadcrumb?: BreadcrumbItem[];
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
   title,
+  seoTitle,
   description,
   body,
   image,
@@ -31,38 +42,77 @@ const {
   publishedTime,
   modifiedTime,
   author,
+  keywords,
   breadcrumb,
   jsonLd,
 } = Astro.props;
 
 const site = await getSite();
-const pageTitle = title ? `${title} | ${site.siteTitle}` : site.siteTitle;
+const pageTitle =
+  seoTitle || (title ? `${title} | ${site.siteTitle}` : site.siteTitle);
 const pageDescription =
   description && description.trim()
     ? description.trim()
     : body
       ? buildDescription(body, site.siteDescription)
       : site.siteDescription;
-const pageImage = image || site.ogImage || site.logoUrl;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? site.siteUrl);
-const canonicalHref = canonicalURL.toString();
+
+const siteRoot = absoluteUrl('/', site.siteUrl);
+const canonicalHref = pageUrl(Astro.url.pathname, site.siteUrl);
+const pageImage = absoluteUrl(image || site.ogImage || '/og-default.png', site.siteUrl);
+const usesDefaultOgImage =
+  !image && (!site.ogImage || site.ogImage === '/og-default.png');
+const logoUrl = absoluteUrl(site.logoUrl || '/avatar.webp', site.siteUrl);
 const ogLocale = site.siteLanguage === 'tr' ? 'tr_TR' : 'en_US';
-const siteBase = (site.siteUrl ?? '').replace(/\/$/, '');
-const personId = `${siteBase}/#person`;
-const websiteId = `${siteBase}/#website`;
+
+const personId = `${siteRoot}#person`;
+const websiteId = `${siteRoot}#website`;
+const breadcrumbId = `${canonicalHref}#breadcrumb`;
 
 const published = toISODate(publishedTime);
 const modified = toISODate(modifiedTime) || published;
 const authorName = author || site.siteAuthor;
 
+const keywordList = (
+  Array.isArray(keywords)
+    ? keywords
+    : String(keywords ?? '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean)
+).filter(Boolean);
+const metaKeywords = keywordList.length
+  ? keywordList.join(', ')
+  : site.siteKeywords;
+
+const sameAs = site.socialLinks
+  .map((link) => link.url)
+  .filter((value) => /^https?:\/\//i.test(value));
+
 /* ---------------------------------------------------------------- */
 /* Structured data (JSON-LD)                                          */
 /* ---------------------------------------------------------------- */
+const webPage: Record<string, unknown> = {
+  '@type': 'WebPage',
+  '@id': `${canonicalHref}#webpage`,
+  url: canonicalHref,
+  name: pageTitle,
+  description: pageDescription,
+  isPartOf: { '@id': websiteId },
+  inLanguage: site.siteLanguage,
+  primaryImageOfPage: pageImage
+    ? { '@type': 'ImageObject', url: pageImage }
+    : undefined,
+};
+if (breadcrumb && breadcrumb.length) {
+  webPage.breadcrumb = { '@id': breadcrumbId };
+}
+
 const graph: Record<string, unknown>[] = [
   {
     '@type': 'WebSite',
     '@id': websiteId,
-    url: `${siteBase}/`,
+    url: siteRoot,
     name: site.siteTitle,
     description: site.siteDescription,
     inLanguage: site.siteLanguage,
@@ -72,18 +122,13 @@ const graph: Record<string, unknown>[] = [
     '@type': 'Person',
     '@id': personId,
     name: authorName,
-    url: `${siteBase}/`,
-    image: site.logoUrl,
+    url: siteRoot,
+    image: logoUrl,
+    description: site.siteDescription,
+    jobTitle: 'Software Engineer',
+    sameAs: sameAs.length ? sameAs : undefined,
   },
-  {
-    '@type': 'WebPage',
-    '@id': `${canonicalHref}#webpage`,
-    url: canonicalHref,
-    name: pageTitle,
-    description: pageDescription,
-    isPartOf: { '@id': websiteId },
-    inLanguage: site.siteLanguage,
-  },
+  webPage,
 ];
 
 if (type === 'article') {
@@ -92,25 +137,29 @@ if (type === 'article') {
     '@id': `${canonicalHref}#article`,
     headline: title || pageTitle,
     description: pageDescription,
-    image: pageImage,
+    image: pageImage ? [pageImage] : undefined,
     author: { '@id': personId },
     publisher: { '@id': personId },
     mainEntityOfPage: { '@id': `${canonicalHref}#webpage` },
     datePublished: published || undefined,
     dateModified: modified || undefined,
     inLanguage: site.siteLanguage,
+    keywords: metaKeywords || undefined,
+    wordCount: body ? countWords(body) : undefined,
+    isAccessibleForFree: true,
   });
 }
 
 if (breadcrumb && breadcrumb.length) {
   graph.push({
     '@type': 'BreadcrumbList',
+    '@id': breadcrumbId,
     itemListElement: [{ name: site.siteTitle, path: '/' }, ...breadcrumb].map(
       (crumb, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         name: crumb.name,
-        item: new URL(url(crumb.path), siteBase).toString(),
+        item: pageUrl(url(crumb.path), site.siteUrl),
       })
     ),
   });
@@ -133,9 +182,9 @@ const jsonLdMarkup = JSON.stringify({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="color-scheme" content="dark light" />
 
-    <!-- Avatar Preload (LCP) -->
+    <!-- Critical assets. The avatar is the LCP element on most pages. -->
     <link
       rel="preload"
       as="image"
@@ -143,20 +192,22 @@ const jsonLdMarkup = JSON.stringify({
       imagesrcset={`${url('/avatar-80.webp')} 1x, ${url('/avatar.webp')} 2x`}
       fetchpriority="high"
     />
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={interLatin}
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={jetbrainsLatin}
+      crossorigin="anonymous"
     />
 
-    <!-- Icons (Font Awesome) -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-    />
+    <link rel="preconnect" href="https://analytics.ewgsta.me" />
 
     <!-- Analytics -->
     <script
@@ -170,12 +221,19 @@ const jsonLdMarkup = JSON.stringify({
     <title>{pageTitle}</title>
     <meta name="title" content={pageTitle} />
     <meta name="description" content={pageDescription} />
-    {site.siteKeywords && <meta name="keywords" content={site.siteKeywords} />}
+    {metaKeywords && <meta name="keywords" content={metaKeywords} />}
     <meta name="author" content={authorName} />
     <link rel="canonical" href={canonicalHref} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.siteTitle} RSS`}
+      href={url('/rss.xml')}
+    />
+    <link rel="sitemap" type="application/xml" href={url('/sitemap.xml')} />
     {
       noIndex ? (
-        <meta name="robots" content="noindex, nofollow" />
+        <meta name="robots" content="noindex, follow" />
       ) : (
         <meta
           name="robots"
@@ -184,9 +242,15 @@ const jsonLdMarkup = JSON.stringify({
       )
     }
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href={site.logoUrl} />
-    <link rel="apple-touch-icon" href={site.logoUrl} />
+    <!-- Icons -->
+    <link rel="icon" href={url('/favicon.ico')} sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href={url('/favicon-32.png')} />
+    <link rel="icon" type="image/webp" href={url('/avatar.webp')} />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href={url('/apple-touch-icon.png')}
+    />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content={type} />
@@ -195,6 +259,14 @@ const jsonLdMarkup = JSON.stringify({
     <meta property="og:description" content={pageDescription} />
     <meta property="og:image" content={pageImage} />
     <meta property="og:image:alt" content={pageTitle} />
+    <meta property="og:image:secure_url" content={pageImage} />
+    {usesDefaultOgImage && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:type" content="image/png" />
+      </>
+    )}
     <meta property="og:site_name" content={site.siteTitle} />
     <meta property="og:locale" content={ogLocale} />
     {type === 'article' && (
@@ -202,6 +274,9 @@ const jsonLdMarkup = JSON.stringify({
         {published && <meta property="article:published_time" content={published} />}
         {modified && <meta property="article:modified_time" content={modified} />}
         <meta property="article:author" content={authorName} />
+        {keywordList.slice(0, 8).map((keyword) => (
+          <meta property="article:tag" content={keyword} />
+        ))}
       </>
     )}
 
@@ -217,8 +292,9 @@ const jsonLdMarkup = JSON.stringify({
     <script is:inline type="application/ld+json" set:html={jsonLdMarkup} />
 
     <!-- Additional SEO -->
-    <meta name="theme-color" content="#121212" />
-    <meta name="msapplication-TileColor" content="#121212" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="msapplication-TileColor" content="#09090b" />
 
     <!-- Prevent theme flash (runs before paint) -->
     <script is:inline>
@@ -236,44 +312,14 @@ const jsonLdMarkup = JSON.stringify({
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <div class="container">
       <Header />
-      <main style="flex: 1; width: 100%;">
+      <main id="main" style="flex: 1; width: 100%;">
         <slot />
       </main>
       <Footer />
       <SearchModal />
     </div>
-
-    <script>
-      import Lenis from 'lenis';
-
-      const lenis = new Lenis({
-        autoRaf: true,
-        lerp: 0.12,
-        duration: 0.9,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      });
-      (window as any).__lenis = lenis;
-
-      const backToTopBtn = document.querySelector('.back-to-top');
-      backToTopBtn?.addEventListener('click', (e) => {
-        e.preventDefault();
-        lenis.scrollTo(0, { duration: 1.2 });
-      });
-
-      document.querySelectorAll('a[href^="#"]').forEach((a) => {
-        a.addEventListener('click', (e) => {
-          const href = a.getAttribute('href');
-          if (href && href.length > 1) {
-            const target = document.querySelector(href);
-            if (target) {
-              e.preventDefault();
-              lenis.scrollTo(target as HTMLElement, { offset: -20 });
-            }
-          }
-        });
-      });
-    </script>
   </body>
 </html>
