@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
   return new Response(`${key}\n`, {
     headers: {
       'Content-Type': 'application/pgp-keys; charset=utf-8',
-      'Content-Disposition': 'attachment; filename="gpg.asc"',
+      'Content-Disposition': 'attachment; filename="ewgsta.asc"',
     },
   });
 };

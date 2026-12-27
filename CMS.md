@@ -37,7 +37,7 @@ Tokens can be revoked at any time from GitHub's token settings; the CMS login st
 
 - **Posts** (`src/content/posts/*.md`) — title, slug, description, dates, thumbnail, keywords, draft flag and Markdown body.
 - **Projects** (`src/content/projects/*.md`) — all frontmatter fields (links, version/license, tech tags, featured, priority, draft) and Markdown body.
-- **Site settings** (`src/content/site/config.yaml`) — structured form or raw YAML with validation before commit. Upload an ASCII-armored `.asc` GPG public key here to show a verified badge and download link (`/gpg.asc`) on the home page.
+- **Site settings** (`src/content/site/config.yaml`) — structured form or raw YAML with validation before commit. Upload an ASCII-armored `.asc` GPG public key here to show a verified badge and download link (`/ewgsta.asc`) on the home page.
 
 ## Versioning & diffs
 

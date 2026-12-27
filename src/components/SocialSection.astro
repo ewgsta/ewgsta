@@ -26,12 +26,13 @@ const isExternal = (value: string) => /^https?:\/\//i.test(value);
   <p class="quote-text">{site.quoteText}</p>
 
   <div class="social-row">
+    <span class="find-me-text">{site.findMeOnLabel}</span>
     {
       hasGpgKey && (
         <a
           class="social-gpg"
-          href={url('/gpg.asc')}
-          download="gpg.asc"
+          href={url('/ewgsta.asc')}
+          download="ewgsta.asc"
           title="Download GPG public key (.asc)"
           aria-label="Download GPG public key (.asc)"
         >
@@ -39,7 +40,6 @@ const isExternal = (value: string) => /^https?:\/\//i.test(value);
         </a>
       )
     }
-    <span class="find-me-text">{site.findMeOnLabel}</span>
 
     {
       site.socialLinks.length > 0 ? (

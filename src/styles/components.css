@@ -51,9 +51,10 @@
 
 .find-me-text {
   margin-right: 6px;
-  color: var(--subtle-foreground);
-  font-size: 0.8125rem;
-  font-weight: 450;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .social-row a,
