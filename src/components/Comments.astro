@@ -3,65 +3,81 @@
 </div>
 
 <script>
-  const el = document.getElementById('giscus');
-  let loaded = false;
+  let commentsObserver: IntersectionObserver | undefined;
+  let commentsThemeObserver: MutationObserver | undefined;
 
-  function themeName(): string {
-    return document.documentElement.getAttribute('data-theme') === 'light'
-      ? 'light'
-      : 'dark';
+  function initComments(): void {
+    commentsObserver?.disconnect();
+    commentsObserver = undefined;
+    commentsThemeObserver?.disconnect();
+    commentsThemeObserver = undefined;
+
+    const container = document.getElementById('giscus');
+    if (!container) return;
+    let loaded = false;
+
+    function themeName(): string {
+      return document.documentElement.getAttribute('data-theme') === 'light'
+        ? 'light'
+        : 'dark';
+    }
+
+    function loadComments(): void {
+      if (loaded) return;
+      loaded = true;
+
+      const s = document.createElement('script');
+      s.src = 'https://giscus.app/client.js';
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.setAttribute('data-repo', 'ewgsta/ewgsta');
+      s.setAttribute('data-repo-id', 'R_kgDOQTf2AQ');
+      s.setAttribute('data-category', 'General');
+      s.setAttribute('data-category-id', 'DIC_kwDOQTf2Ac4DAt7R');
+      s.setAttribute('data-mapping', 'pathname');
+      s.setAttribute('data-strict', '1');
+      s.setAttribute('data-reactions-enabled', '1');
+      s.setAttribute('data-emit-metadata', '0');
+      s.setAttribute('data-input-position', 'top');
+      s.setAttribute('data-theme', themeName());
+      s.setAttribute('data-lang', 'en');
+      s.setAttribute('data-loading', 'lazy');
+      container?.appendChild(s);
+    }
+
+    // Defer the third-party iframe until the comments area is close to the
+    // viewport. This keeps it out of the critical path on article pages.
+    if ('IntersectionObserver' in window) {
+      commentsObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            commentsObserver?.disconnect();
+            loadComments();
+          }
+        },
+        { rootMargin: '800px 0px' }
+      );
+      commentsObserver.observe(container);
+    } else {
+      loadComments();
+    }
+
+    // Keep the embedded giscus theme in sync with the site theme toggle.
+    commentsThemeObserver = new MutationObserver(() => {
+      if (!loaded) return;
+      const frame = document.querySelector<HTMLIFrameElement>(
+        'iframe.giscus-frame'
+      );
+      frame?.contentWindow?.postMessage(
+        { giscus: { setConfig: { theme: themeName() } } },
+        'https://giscus.app'
+      );
+    });
+    commentsThemeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
   }
 
-  function loadComments(): void {
-    if (!el || loaded) return;
-    loaded = true;
-
-    const s = document.createElement('script');
-    s.src = 'https://giscus.app/client.js';
-    s.async = true;
-    s.crossOrigin = 'anonymous';
-    s.setAttribute('data-repo', 'ewgsta/ewgsta');
-    s.setAttribute('data-repo-id', 'R_kgDOQTf2AQ');
-    s.setAttribute('data-category', 'General');
-    s.setAttribute('data-category-id', 'DIC_kwDOQTf2Ac4DAt7R');
-    s.setAttribute('data-mapping', 'pathname');
-    s.setAttribute('data-strict', '1');
-    s.setAttribute('data-reactions-enabled', '1');
-    s.setAttribute('data-emit-metadata', '0');
-    s.setAttribute('data-input-position', 'top');
-    s.setAttribute('data-theme', themeName());
-    s.setAttribute('data-lang', 'en');
-    s.setAttribute('data-loading', 'lazy');
-    el.appendChild(s);
-  }
-
-  // Defer the third-party iframe until the comments area is close to the
-  // viewport. This keeps it out of the critical path on article pages.
-  if ('IntersectionObserver' in window && el) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          loadComments();
-        }
-      },
-      { rootMargin: '800px 0px' }
-    );
-    observer.observe(el);
-  } else {
-    loadComments();
-  }
-
-  // Keep the embedded giscus theme in sync with the site theme toggle.
-  new MutationObserver(() => {
-    if (!loaded) return;
-    const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
-    frame?.contentWindow?.postMessage(
-      { giscus: { setConfig: { theme: themeName() } } },
-      'https://giscus.app'
-    );
-  }).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme'],
-  });
+  document.addEventListener('astro:page-load', initComments);
 </script>

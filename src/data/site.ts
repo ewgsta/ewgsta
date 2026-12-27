@@ -58,6 +58,7 @@ export interface SiteData {
   footerText: string;
   heroTitle: string;
   quoteText: string;
+  gpgPublicKey: string;
   findMeOnLabel: string;
   projectsLabel: string;
   postsLabel: string;
@@ -107,6 +108,7 @@ export async function getSite(): Promise<SiteData> {
     footerText: str(raw, 'footerText', ''),
     heroTitle: str(raw, 'heroTitle', 'Hero Title Here'),
     quoteText: str(raw, 'quoteText', 'Quote Text Here'),
+    gpgPublicKey: str(raw, 'gpgPublicKey', ''),
     findMeOnLabel: str(raw, 'findMeOnLabel', 'Find me on'),
     projectsLabel: str(raw, 'projectsLabel', 'Projects'),
     postsLabel: str(raw, 'postsLabel', 'Posts'),

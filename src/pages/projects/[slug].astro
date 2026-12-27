@@ -3,7 +3,7 @@ import Layout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import BackLink from '../../components/BackLink.astro';
 import Comments from '../../components/Comments.astro';
-import { getProjects } from '../../data/projects';
+import { getProjects, projectLinks, techBadgeColor } from '../../data/projects';
 import { render } from 'astro:content';
 import { url, getSite } from '../../data/site';
 import { absoluteUrl, pageUrl, toISODate } from '../../utils/seo';
@@ -20,6 +20,17 @@ export const getStaticPaths = (async () => {
 const { project } = Astro.props;
 const site = await getSite();
 const { Content } = await render(project);
+const redirectTo = project.data.redirect?.trim();
+const links = projectLinks(project);
+const websiteHref = links.find((link) => link.kind === 'website')?.href;
+const githubHref = links.find((link) => link.kind === 'github')?.href;
+const version = project.data.version?.trim();
+const license = project.data.license?.trim();
+const techBadges = project.data.tech.map((tech) => ({
+  label: tech,
+  color: techBadgeColor(tech),
+}));
+const hasMetaBadges = Boolean(version || license || techBadges.length);
 
 const projectUrl = pageUrl(
   url(`/${site.projectsSlug}/${project.slug}`),
@@ -32,16 +43,8 @@ const projectJsonLd: Record<string, unknown> = {
   name: project.data.title,
   description: project.data.description,
   url: projectUrl,
-  codeRepository:
-    project.data.link && /github\.com/i.test(project.data.link)
-      ? project.data.link
-      : undefined,
-  sameAs:
-    project.data.link &&
-    project.data.link !== '#' &&
-    !/github\.com/i.test(project.data.link)
-      ? [project.data.link]
-      : undefined,
+  codeRepository: githubHref || undefined,
+  sameAs: websiteHref ? [websiteHref] : undefined,
   programmingLanguage: project.data.tech.length
     ? project.data.tech
     : undefined,
@@ -54,53 +57,94 @@ const projectJsonLd: Record<string, unknown> = {
 };
 ---
 
-<Layout
-  title={project.data.title}
-  description={project.data.description}
-  body={project.body}
-  keywords={project.data.tech}
-  breadcrumb={[{ name: site.viewAllProjectsLabel, path: `/${site.projectsSlug}` }]}
-  jsonLd={projectJsonLd}
->
-  <article class="content-page">
-    <BackLink
-      href={url(`/${site.projectsSlug}`)}
-      label={site.backToProjectsLabel}
-    />
+{
+  redirectTo ? (
+    <html lang={site.siteLanguage}>
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="robots" content="noindex, follow" />
+        <meta http-equiv="refresh" content={`0; url=${redirectTo}`} />
+        <link rel="canonical" href={redirectTo} />
+        <title>Redirecting…</title>
+      </head>
+      <body>
+        <p>
+          Redirecting to <a href={redirectTo}>{redirectTo}</a>…
+        </p>
+        <script is:inline define:vars={{ redirectTo }}>
+          window.location.replace(redirectTo);
+        </script>
+      </body>
+    </html>
+  ) : (
+    <Layout
+      title={project.data.title}
+      description={project.data.description}
+      body={project.body}
+      keywords={project.data.tech}
+      breadcrumb={[
+        { name: site.viewAllProjectsLabel, path: `/${site.projectsSlug}` },
+      ]}
+      jsonLd={projectJsonLd}
+    >
+      <article class="content-page">
+        <BackLink
+          href={url(`/${site.projectsSlug}`)}
+          label={site.backToProjectsLabel}
+        />
 
-    <h1 class="post-detail-title">{project.data.title}</h1>
+        <h1 class="post-detail-title">{project.data.title}</h1>
 
-    <div class="content-page-meta">
-      {
-        project.data.tech.length > 0 && (
-          <div class="tech-badges">
-            {
-              project.data.tech.map((tech) => (
-                <span class="tech-badge">{tech}</span>
-              ))
-            }
-          </div>
-        )
-      }
+        <div class="content-page-meta">
+          {hasMetaBadges && (
+            <div class="tech-badges">
+              {version && (
+                <span class="shield-badge shield-badge--split">
+                  <span class="shield-label">
+                    {project.data.versionLabel || 'version'}
+                  </span>
+                  <span class="shield-value">{version}</span>
+                </span>
+              )}
+              {license && (
+                <span class="shield-badge shield-badge--split">
+                  <span class="shield-label">License</span>
+                  <span class="shield-value">{license}</span>
+                </span>
+              )}
+              {techBadges.map((badge) => (
+                <span
+                  class="shield-badge shield-badge--tech"
+                  style={`--badge-color: ${badge.color}`}
+                >
+                  {badge.label}
+                </span>
+              ))}
+            </div>
+          )}
 
-      {
-        project.data.link && project.data.link !== '#' && (
-          <a
-            href={project.data.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="project-visit"
-          >
-            <Icon name="github" size={16} />
-            View on GitHub
-          </a>
-        )
-      }
-    </div>
+          {links.length > 0 && (
+            <div class="project-links">
+              {links.map((link) => (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="project-visit"
+                >
+                  <Icon name={link.icon} size={16} />
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
 
-    <div class="markdown-content">
-      <Content />
-    </div>
-  </article>
-  <Comments />
-</Layout>
+        <div class="markdown-content">
+          <Content />
+        </div>
+      </article>
+      <Comments />
+    </Layout>
+  )
+}

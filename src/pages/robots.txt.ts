@@ -12,6 +12,7 @@ export const GET: APIRoute = async () => {
     'User-agent: *',
     'Allow: /',
     'Disallow: /searchindex.json',
+    'Disallow: /cms',
     '',
     `Sitemap: ${sitemap}`,
     '',

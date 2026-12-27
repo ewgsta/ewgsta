@@ -2,6 +2,9 @@
 title: OtakuTurks UI
 description: A Vue 3 UI component library.
 featured: true
+version: v0.1.1
+versionLabel: npm
+license: GPL v3
 link: https://github.com/OtakuTurks/ui
 tech:
   - Vue.js

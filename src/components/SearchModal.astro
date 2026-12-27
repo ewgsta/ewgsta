@@ -5,8 +5,6 @@ import { getSite } from '../data/site';
 const site = await getSite();
 ---
 
-<template id="tpl-icon-post"><Icon name="file-text" size={18} /></template>
-<template id="tpl-icon-project"><Icon name="code" size={18} /></template>
 <template id="tpl-icon-enter"><Icon name="arrow-right" size={16} class="result-enter-icon" /></template>
 
 <div
@@ -51,12 +49,15 @@ const site = await getSite();
 </div>
 
 <script>
+  import { navigate } from 'astro:transitions/client';
+
   interface SearchItem {
     type: 'post' | 'project';
     slug: string;
     title: string;
     description: string;
     content: string;
+    url?: string;
   }
 
   interface Match {
@@ -65,30 +66,29 @@ const site = await getSite();
   }
 
   const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
-  const modal = document.getElementById('search-modal');
-  const input = document.getElementById('search-input') as HTMLInputElement | null;
-  const listEl = document.getElementById('search-results');
-  const emptyEl = document.getElementById('search-empty');
-  const noResultsEl = document.getElementById('search-no-results');
 
-  const postsSlug = modal?.getAttribute('data-posts-slug') || 'posts';
-  const projectsSlug = modal?.getAttribute('data-projects-slug') || 'projects';
-  const postsLabel = modal?.getAttribute('data-posts-label') || 'Posts';
-  const projectsLabel =
-    modal?.getAttribute('data-projects-label') || 'Projects';
-  const noResultsTemplate =
-    modal?.getAttribute('data-no-results') || 'No results found for "{query}"';
-
-  function iconHtml(id: string): string {
-    const template = document.getElementById(id) as HTMLTemplateElement | null;
-    return template?.innerHTML || '';
-  }
+  let modal: HTMLElement | null = null;
+  let input: HTMLInputElement | null = null;
+  let listEl: HTMLElement | null = null;
+  let emptyEl: HTMLElement | null = null;
+  let noResultsEl: HTMLElement | null = null;
+  let postsSlug = 'posts';
+  let projectsSlug = 'projects';
+  let postsLabel = 'Posts';
+  let projectsLabel = 'Projects';
+  let noResultsTemplate = 'No results found for "{query}"';
 
   let index: SearchItem[] = [];
   let items: SearchItem[] = [];
   let selected = 0;
   let loaded = false;
   let previouslyFocused: HTMLElement | null = null;
+  let closeTimer: number | undefined;
+
+  function iconHtml(id: string): string {
+    const template = document.getElementById(id) as HTMLTemplateElement | null;
+    return template?.innerHTML || '';
+  }
 
   function escapeHtml(value: string): string {
     return String(value)
@@ -112,6 +112,7 @@ const site = await getSite();
 
   function open(): void {
     if (!modal || !input) return;
+    window.clearTimeout(closeTimer);
     previouslyFocused = document.activeElement as HTMLElement | null;
     loadIndex();
     modal.classList.remove('closing');
@@ -119,27 +120,34 @@ const site = await getSite();
     document.body.style.overflow = 'hidden';
     input.value = '';
     runSearch('');
-    setTimeout(() => input.focus({ preventScroll: true }), 30);
+    setTimeout(() => input?.focus({ preventScroll: true }), 30);
   }
 
   function close(): void {
     if (!modal || modal.hidden || modal.classList.contains('closing')) return;
-    modal.classList.add('closing');
+    if (!input) return;
+    const activeModal = modal;
+    const activeInput = input;
+    activeModal.classList.add('closing');
+    let finished = false;
     const finish = () => {
-      modal.classList.remove('closing');
-      modal.hidden = true;
-      input?.blur();
+      if (finished || !activeModal.classList.contains('closing')) return;
+      finished = true;
+      window.clearTimeout(closeTimer);
+      activeModal.classList.remove('closing');
+      activeModal.hidden = true;
+      activeInput.blur();
       document.body.style.overflow = '';
       previouslyFocused?.focus({ preventScroll: true });
     };
-    modal.addEventListener(
+    activeModal.addEventListener(
       'animationend',
       (e) => {
-        if (e.target === modal) finish();
+        if (e.target === activeModal) finish();
       },
       { once: true }
     );
-    window.setTimeout(finish, 200);
+    closeTimer = window.setTimeout(finish, 200);
   }
 
   function runSearch(query: string): void {
@@ -182,21 +190,20 @@ const site = await getSite();
   }
 
   function render(): void {
-    if (!listEl) return;
-    listEl.innerHTML = '';
+    const list = listEl;
+    if (!list) return;
+    list.innerHTML = '';
     items.forEach((item, i) => {
       const li = document.createElement('li');
       li.className =
         'search-result-item' + (i === selected ? ' selected' : '');
       li.innerHTML =
-        '<div class="result-icon">' +
-        iconHtml(item.type === 'post' ? 'tpl-icon-post' : 'tpl-icon-project') +
-        '</div>' +
         '<div class="result-info">' +
-        `<div class="result-title">${escapeHtml(item.title)}` +
-        `<span class="result-type-badge">${
+        '<div class="result-title">' +
+        `<span class="result-type-badge result-type-badge--${item.type}">${
           item.type === 'post' ? postsLabel : projectsLabel
-        }</span></div>` +
+        }</span><span class="result-title-text">${escapeHtml(item.title)}</span>` +
+        '</div>' +
         (item.description
           ? `<div class="result-desc">${escapeHtml(item.description)}</div>`
           : '') +
@@ -204,7 +211,7 @@ const site = await getSite();
         (i === selected ? iconHtml('tpl-icon-enter') : '');
       li.addEventListener('click', () => select(i));
       li.addEventListener('mouseenter', () => setSelected(i));
-      listEl.appendChild(li);
+      list.appendChild(li);
     });
   }
 
@@ -214,12 +221,66 @@ const site = await getSite();
     render();
   }
 
+  function dismiss(): void {
+    if (!modal) return;
+    window.clearTimeout(closeTimer);
+    modal.classList.remove('closing');
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
   function select(i: number): void {
     const item = items[i];
     if (!item) return;
-    close();
     const slug = item.type === 'post' ? postsSlug : projectsSlug;
-    window.location.href = `${BASE}/${slug}/${item.slug}/`;
+    const target = item.url || `${BASE}/${slug}/${item.slug}/`;
+    dismiss();
+    const parsed = new URL(target, location.href);
+    if (parsed.origin !== location.origin) {
+      window.location.href = target;
+      return;
+    }
+    navigate(target);
+  }
+
+  function initSearch(): void {
+    window.clearTimeout(closeTimer);
+    modal = document.getElementById('search-modal');
+    input = document.getElementById('search-input') as HTMLInputElement | null;
+    listEl = document.getElementById('search-results');
+    emptyEl = document.getElementById('search-empty');
+    noResultsEl = document.getElementById('search-no-results');
+
+    postsSlug = modal?.getAttribute('data-posts-slug') || 'posts';
+    projectsSlug = modal?.getAttribute('data-projects-slug') || 'projects';
+    postsLabel = modal?.getAttribute('data-posts-label') || 'Posts';
+    projectsLabel = modal?.getAttribute('data-projects-label') || 'Projects';
+    noResultsTemplate =
+      modal?.getAttribute('data-no-results') || 'No results found for "{query}"';
+
+    items = [];
+    selected = 0;
+    previouslyFocused = null;
+
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) close();
+    });
+    input?.addEventListener('input', () => runSearch(input?.value ?? ''));
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        window.clearTimeout(closeTimer);
+        if (modal) {
+          modal.classList.remove('closing');
+          modal.hidden = true;
+        }
+        document.body.style.overflow = '';
+      },
+      { once: true }
+    );
+
+    runSearch('');
   }
 
   window.addEventListener('keydown', (e) => {
@@ -229,7 +290,7 @@ const site = await getSite();
       else close();
       return;
     }
-    if (modal?.hidden) return;
+    if (!modal || modal.hidden) return;
     if (e.key === 'Escape') {
       close();
     } else if (e.key === 'ArrowDown') {
@@ -248,10 +309,5 @@ const site = await getSite();
 
   window.addEventListener('search:open', open);
 
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) close();
-  });
-
-  input?.addEventListener('input', () => runSearch(input.value));
-  runSearch('');
+  document.addEventListener('astro:page-load', initSearch);
 </script>

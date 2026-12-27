@@ -2,7 +2,8 @@
 title: KatsuAnime
 description: Turkish anime streaming website.
 featured: true
-link: https://katsuanime.vercel.app
+website: https://katsuanime.vercel.app
+github: https://github.com/ewgsta/katsuanime
 tech:
   - Next.js
   - Vanilla CSS

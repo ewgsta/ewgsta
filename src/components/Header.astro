@@ -2,10 +2,15 @@
 import Icon from './Icon.astro';
 import { url, getSite } from '../data/site';
 
+interface Props {
+  cms?: boolean;
+}
+
+const { cms = false } = Astro.props;
 const site = await getSite();
 ---
 
-<header>
+<header class:list={['site-header', { 'site-header--cms': cms }]}>
   <div class="brand-group">
     <div class="logo-img">
       <a href={url('/')} aria-label={site.siteTitle}>
@@ -26,6 +31,8 @@ const site = await getSite();
     </div>
   </div>
 
+  {cms && <div class="cms-header-slot" data-cms-nav></div>}
+
   <div class="header-icons">
     <button type="button" id="search-btn" aria-label="Search">
       <Icon name="search" size={18} />
@@ -38,21 +45,66 @@ const site = await getSite();
 </header>
 
 <script>
-  const root = document.documentElement;
-  const toggle = document.getElementById('theme-toggle');
-  const searchBtn = document.getElementById('search-btn');
+  function initHeader(): void {
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const searchBtn = document.getElementById('search-btn');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let switchingTheme = false;
 
-  function currentTheme() {
-    return root.getAttribute('data-theme') || 'dark';
+    function currentTheme() {
+      return root.getAttribute('data-theme') || 'dark';
+    }
+
+    function applyTheme(theme: string) {
+      root.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    }
+
+    function toggleTheme() {
+      if (switchingTheme) return;
+      const next = currentTheme() === 'dark' ? 'light' : 'dark';
+
+      if (
+        !toggle ||
+        !document.startViewTransition ||
+        reducedMotion.matches
+      ) {
+        applyTheme(next);
+        return;
+      }
+
+      const rect = toggle.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const radius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      root.style.setProperty('--theme-x', `${x}px`);
+      root.style.setProperty('--theme-y', `${y}px`);
+      root.style.setProperty('--theme-r', `${radius}px`);
+      root.classList.add('theme-switching');
+      switchingTheme = true;
+
+      const transition = document.startViewTransition(() => applyTheme(next));
+
+      transition.finished.finally(() => {
+        root.classList.remove('theme-switching');
+        root.style.removeProperty('--theme-x');
+        root.style.removeProperty('--theme-y');
+        root.style.removeProperty('--theme-r');
+        switchingTheme = false;
+      });
+    }
+
+    toggle?.addEventListener('click', toggleTheme);
+
+    searchBtn?.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('search:open'));
+    });
   }
 
-  toggle?.addEventListener('click', () => {
-    const next = currentTheme() === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
-  });
-
-  searchBtn?.addEventListener('click', () => {
-    window.dispatchEvent(new CustomEvent('search:open'));
-  });
+  document.addEventListener('astro:page-load', initHeader);
 </script>

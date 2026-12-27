@@ -5,11 +5,17 @@ import { getSite, url } from '../data/site';
 const site = await getSite();
 const rssUrl = url('/rss.xml');
 const isExternal = (value: string) => /^https?:\/\//i.test(value);
+
+const START_YEAR = 2025;
+const currentYear = new Date().getFullYear();
+const yearRange =
+  currentYear > START_YEAR ? `${START_YEAR}–${currentYear}` : `${START_YEAR}`;
+const footerText = site.footerText.trim() || yearRange;
 ---
 
 <footer>
   <div class="footer-info">
-    {site.footerText && <div class="footer-text">{site.footerText}</div>}
+    {footerText && <div class="footer-text">{footerText}</div>}
   </div>
 
   <div class="footer-actions">
@@ -18,7 +24,7 @@ const isExternal = (value: string) => /^https?:\/\//i.test(value);
         <Icon name="heart-pulse" size={16} />
         Status
       </a>
-      <a href={rssUrl} class="footer-rss" aria-label="RSS feed">
+      <a href={rssUrl} class="footer-rss" aria-label="RSS feed" data-astro-reload>
         <Icon name="rss" size={16} />
         RSS
       </a>
@@ -62,31 +68,49 @@ const isExternal = (value: string) => /^https?:\/\//i.test(value);
 </button>
 
 <script>
-  const btn = document.querySelector<HTMLButtonElement>('.back-to-top');
-  if (btn) {
-    const toggle = () => {
-      const visible = window.scrollY > 400;
-      btn.classList.toggle('visible', visible);
-      btn.setAttribute('aria-hidden', String(!visible));
-      btn.tabIndex = visible ? 0 : -1;
-    };
-    window.addEventListener('scroll', toggle, { passive: true });
-    toggle();
-    btn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  let footerCleanup = new AbortController();
+
+  function initFooter(): void {
+    footerCleanup.abort();
+    footerCleanup = new AbortController();
+    const { signal } = footerCleanup;
+
+    const btn = document.querySelector<HTMLButtonElement>('.back-to-top');
+    if (btn) {
+      const toggle = () => {
+        const visible = window.scrollY > 400;
+        btn.classList.toggle('visible', visible);
+        btn.setAttribute('aria-hidden', String(!visible));
+        btn.tabIndex = visible ? 0 : -1;
+      };
+      window.addEventListener('scroll', toggle, { passive: true, signal });
+      toggle();
+      btn.addEventListener(
+        'click',
+        () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        { signal }
+      );
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-copy]').forEach((el) => {
+      el.addEventListener(
+        'click',
+        (e) => {
+          e.preventDefault();
+          const value = el.getAttribute('data-copy') || '';
+          navigator.clipboard?.writeText(value);
+          const tip = el.querySelector<HTMLElement>('.copy-tooltip');
+          if (tip) {
+            tip.classList.add('visible');
+            setTimeout(() => tip.classList.remove('visible'), 2000);
+          }
+        },
+        { signal }
+      );
     });
   }
 
-  document.querySelectorAll<HTMLElement>('[data-copy]').forEach((el) => {
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      const value = el.getAttribute('data-copy') || '';
-      navigator.clipboard?.writeText(value);
-      const tip = el.querySelector<HTMLElement>('.copy-tooltip');
-      if (tip) {
-        tip.classList.add('visible');
-        setTimeout(() => tip.classList.remove('visible'), 2000);
-      }
-    });
-  });
+  document.addEventListener('astro:page-load', initFooter);
 </script>

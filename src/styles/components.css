@@ -1,0 +1,286 @@
+/* Hero, social links, project/post lists and pagination. */
+
+/* ========================================
+   Hero / Social
+   ======================================== */
+
+.hero-title {
+  margin-bottom: 4px;
+  color: var(--foreground);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.hero-verified {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  color: var(--verified);
+  vertical-align: -0.16em;
+}
+
+.quote-text {
+  max-width: 62ch;
+  margin-bottom: 12px;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.social-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.find-me-text {
+  margin-right: 6px;
+  color: var(--subtle-foreground);
+  font-size: 0.8125rem;
+  font-weight: 450;
+}
+
+.social-row a,
+.social-row button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted-foreground);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.social-row a:hover,
+.social-row button:hover {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.social-empty {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.gpg-row {
+  margin-top: 10px;
+}
+
+.gpg-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: background-color var(--transition),
+    border-color var(--transition), color var(--transition);
+}
+
+.gpg-download:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--foreground);
+}
+
+.gpg-download svg:last-child {
+  color: var(--subtle-foreground);
+}
+
+.gpg-download:hover svg:last-child {
+  color: var(--accent);
+}
+
+/* ========================================
+   Project list
+   ======================================== */
+
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -10px;
+  list-style: none;
+}
+
+.project-item {
+  display: block;
+}
+
+.project-row {
+  display: block;
+  padding: 7px 10px;
+  border-radius: var(--radius-lg);
+  transition: background-color var(--transition);
+}
+
+.project-row:hover {
+  background: var(--surface);
+}
+
+.project-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.project-name {
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.project-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ========================================
+   Post list
+   ======================================== */
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 -10px 4px;
+  list-style: none;
+}
+
+.post-item {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  transition: background-color var(--transition);
+}
+
+.post-item:hover {
+  background: var(--surface);
+}
+
+.post-date {
+  color: var(--subtle-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.post-title {
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+
+.post-item:hover .post-title {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+}
+
+/* ========================================
+   Pagination
+   ======================================== */
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 18px;
+}
+
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition);
+}
+
+.page-btn:hover {
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.page-btn.active {
+  border-color: var(--border);
+  background: var(--surface-active);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+/* ========================================
+   Comments
+   ======================================== */
+
+.comments {
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .hero-title {
+    font-size: 1.6rem;
+  }
+
+  .quote-text {
+    font-size: 0.95rem;
+  }
+
+  .project-list {
+    margin: 0 -10px;
+  }
+
+  .project-row {
+    padding: 6px 8px;
+  }
+
+  .post-list {
+    margin: 0 -10px 6px;
+  }
+
+  .post-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+  }
+}

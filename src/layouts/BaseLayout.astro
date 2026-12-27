@@ -1,9 +1,10 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
-import interLatin from '../assets/fonts/inter-latin.woff2?url';
-import jetbrainsLatin from '../assets/fonts/jetbrains-mono-latin.woff2?url';
+import geistLatin from '../assets/fonts/geist-latin.woff2?url';
+import geistMonoLatin from '../assets/fonts/geist-mono-latin.woff2?url';
 import { getSite, url } from '../data/site';
 import {
   absoluteUrl,
@@ -23,6 +24,7 @@ interface Props {
   image?: string | null;
   type?: string;
   noIndex?: boolean;
+  cms?: boolean;
   publishedTime?: Date | string;
   modifiedTime?: Date | string;
   author?: string;
@@ -39,6 +41,7 @@ const {
   image,
   type = 'website',
   noIndex = false,
+  cms = false,
   publishedTime,
   modifiedTime,
   author,
@@ -63,6 +66,7 @@ const pageImage = absoluteUrl(image || site.ogImage || '/og-default.png', site.s
 const usesDefaultOgImage =
   !image && (!site.ogImage || site.ogImage === '/og-default.png');
 const logoUrl = absoluteUrl(site.logoUrl || '/avatar.webp', site.siteUrl);
+const hasGpgKey = site.gpgPublicKey.trim().length > 0;
 const ogLocale = site.siteLanguage === 'tr' ? 'tr_TR' : 'en_US';
 
 const personId = `${siteRoot}#person`;
@@ -196,14 +200,14 @@ const jsonLdMarkup = JSON.stringify({
       rel="preload"
       as="font"
       type="font/woff2"
-      href={interLatin}
+      href={geistLatin}
       crossorigin="anonymous"
     />
     <link
       rel="preload"
       as="font"
       type="font/woff2"
-      href={jetbrainsLatin}
+      href={geistMonoLatin}
       crossorigin="anonymous"
     />
 
@@ -231,6 +235,16 @@ const jsonLdMarkup = JSON.stringify({
       href={url('/rss.xml')}
     />
     <link rel="sitemap" type="application/xml" href={url('/sitemap.xml')} />
+    {
+      hasGpgKey && (
+        <link
+          rel="alternate"
+          type="application/pgp-keys"
+          href={url('/gpg.asc')}
+          title="GPG public key"
+        />
+      )
+    }
     {
       noIndex ? (
         <meta name="robots" content="noindex, follow" />
@@ -292,9 +306,11 @@ const jsonLdMarkup = JSON.stringify({
     <script is:inline type="application/ld+json" set:html={jsonLdMarkup} />
 
     <!-- Additional SEO -->
-    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="msapplication-TileColor" content="#09090b" />
+    <meta name="theme-color" content="#1b1c1f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f2ef" media="(prefers-color-scheme: light)" />
+    <meta name="msapplication-TileColor" content="#1b1c1f" />
+
+    <ClientRouter />
 
     <!-- Prevent theme flash (runs before paint) -->
     <script is:inline>
@@ -308,18 +324,82 @@ const jsonLdMarkup = JSON.stringify({
               : 'light');
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {}
+
+        // Keep the active theme when Astro swaps the document during a page transition.
+        document.addEventListener('astro:before-swap', function (event) {
+          try {
+            var theme = document.documentElement.getAttribute('data-theme');
+            if (theme && event.newDocument) {
+              event.newDocument.documentElement.setAttribute(
+                'data-theme',
+                theme
+              );
+            }
+          } catch (e) {}
+        });
       })();
     </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="container">
-      <Header />
-      <main id="main" style="flex: 1; width: 100%;">
+      <Header cms={cms} />
+      <main
+        id="main"
+        class:list={['site-main', { 'site-main--cms': cms }]}
+        style="flex: 1; width: 100%;"
+      >
         <slot />
       </main>
       <Footer />
       <SearchModal />
     </div>
+
+  <script>
+    function initCodeBlocks(): void {
+      document
+        .querySelectorAll<HTMLPreElement>('.markdown-content pre')
+        .forEach((pre) => {
+          if (pre.parentElement?.classList.contains('code-block')) return;
+          const code = pre.querySelector('code');
+          if (!code) return;
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block';
+          pre.replaceWith(wrapper);
+          wrapper.appendChild(pre);
+
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'copy-code-btn';
+          button.setAttribute('aria-label', 'Copy code');
+          const label = document.createElement('span');
+          label.textContent = 'Copy';
+          button.appendChild(label);
+          wrapper.appendChild(button);
+
+          let resetTimer: number | undefined;
+          button.addEventListener('click', async () => {
+            const text = (code.textContent ?? '').replace(/\n$/, '');
+            try {
+              await navigator.clipboard.writeText(text);
+              button.classList.add('copied');
+              button.setAttribute('aria-label', 'Copied');
+              label.textContent = 'Copied';
+              window.clearTimeout(resetTimer);
+              resetTimer = window.setTimeout(() => {
+                button.classList.remove('copied');
+                button.setAttribute('aria-label', 'Copy code');
+                label.textContent = 'Copy';
+              }, 1600);
+            } catch {
+              /* clipboard unavailable */
+            }
+          });
+        });
+    }
+
+    document.addEventListener('astro:page-load', initCodeBlocks);
+  </script>
   </body>
 </html>

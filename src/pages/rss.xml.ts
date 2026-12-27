@@ -30,7 +30,9 @@ export async function GET(context: APIContext) {
         title: project.data.title,
         description: project.data.description,
         pubDate: project.data.updated,
-        link: pageUrl(url(`/${site.projectsSlug}/${project.slug}`), site.siteUrl),
+        link:
+          project.data.redirect?.trim() ||
+          pageUrl(url(`/${site.projectsSlug}/${project.slug}`), site.siteUrl),
       })),
     ],
   });

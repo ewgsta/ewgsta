@@ -37,15 +37,16 @@ export const GET: APIRoute = async () => {
     priority,
   });
 
+  const linkedProjects = projects.filter((project) => !project.data.redirect);
   const latestPost = newest(posts.map((post) => post.data.updated ?? post.data.date));
   const latestProject = newest(
-    projects.map((project) => project.data.updated)
+    linkedProjects.map((project) => project.data.updated)
   );
 
   const entries: SitemapEntry[] = [
     toEntry('/', newest([latestPost, latestProject]), 'weekly', '1.0'),
     toEntry(`/${site.projectsSlug}`, latestProject, 'weekly', '0.9'),
-    ...projects.map((project) =>
+    ...linkedProjects.map((project) =>
       toEntry(
         `/${site.projectsSlug}/${project.slug}`,
         project.data.updated,

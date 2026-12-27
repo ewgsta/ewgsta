@@ -1,0 +1,241 @@
+/* Header, footer and floating controls. */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-img a {
+  display: block;
+  border-radius: var(--radius-lg);
+}
+
+.logo-img img {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.logo-img a:hover img {
+  border-color: var(--border-strong);
+}
+
+.brand-name {
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+
+.header-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-icons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  transition: background-color var(--transition), border-color var(--transition),
+    color var(--transition);
+}
+
+.header-icons button:hover {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+#theme-toggle .icon-sun {
+  display: none;
+}
+
+[data-theme='light'] #theme-toggle .icon-moon {
+  display: none;
+}
+
+[data-theme='light'] #theme-toggle .icon-sun {
+  display: block;
+}
+
+/* Footer */
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 16px 0 24px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.footer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.footer-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-foreground);
+  transition: color var(--transition);
+}
+
+.footer-nav a:hover {
+  color: var(--foreground);
+}
+
+.footer-social {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  list-style: none;
+}
+
+.footer-social li {
+  display: inline-flex;
+}
+
+.footer-social a,
+.footer-social button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.footer-social a:hover,
+.footer-social button:hover {
+  background: var(--surface-hover);
+  color: var(--foreground);
+}
+
+/* Back to top */
+
+.back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted-foreground);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity var(--transition), transform var(--transition),
+    background-color var(--transition), color var(--transition);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  background: var(--surface-hover);
+  color: var(--foreground);
+}
+
+/* Copy tooltip shared by social links */
+
+.copy-tooltip {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  z-index: 10;
+  padding: 3px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-active);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.copy-tooltip.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (max-width: 640px) {
+  header {
+    margin-bottom: 20px;
+  }
+
+  .logo-img img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  footer {
+    padding: 14px 0 20px;
+  }
+
+  .footer-actions {
+    gap: 12px;
+  }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+  }
+}

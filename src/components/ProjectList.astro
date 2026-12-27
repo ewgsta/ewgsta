@@ -4,7 +4,13 @@ import ProjectItem from './ProjectItem.astro';
 import { getSite } from '../data/site';
 
 interface Props {
-  projects: Array<{ name: string; desc: string; link: string; slug?: string }>;
+  projects: Array<{
+    name: string;
+    desc: string;
+    link: string;
+    slug?: string;
+    redirect?: string;
+  }>;
 }
 
 const { projects } = Astro.props;
@@ -21,6 +27,7 @@ const site = await getSite();
           desc={project.desc}
           link={project.link}
           slug={project.slug}
+          redirect={project.redirect}
         />
       ))
     }

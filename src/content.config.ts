@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 const posts = defineCollection({
@@ -21,6 +22,12 @@ const projects = defineCollection({
     title: z.string(),
     description: z.string().default(''),
     link: z.string().default('#'),
+    website: z.string().optional(),
+    github: z.string().optional(),
+    redirect: z.string().optional(),
+    version: z.string().optional(),
+    versionLabel: z.string().optional(),
+    license: z.string().optional(),
     featured: z.boolean().default(false),
     priority: z.number().int().default(0),
     tech: z.array(z.string()).default([]),
@@ -48,6 +55,7 @@ const site = defineCollection({
       footerText: z.string().optional(),
       heroTitle: z.string().optional(),
       quoteText: z.string().optional(),
+      gpgPublicKey: z.string().optional(),
       findMeOnLabel: z.string().optional(),
       projectsLabel: z.string().optional(),
       readMoreLabel: z.string().optional(),
@@ -72,7 +80,7 @@ const site = defineCollection({
         )
         .optional(),
     })
-    .passthrough(),
+    .loose(),
 });
 
 export const collections = { posts, projects, site };

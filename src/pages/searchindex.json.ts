@@ -22,6 +22,7 @@ export const GET: APIRoute = async () => {
       title: project.data.title,
       description: project.data.description,
       content: stripMarkdown(project.body ?? '').slice(0, 3000),
+      url: project.data.redirect || undefined,
     })),
   ];
 

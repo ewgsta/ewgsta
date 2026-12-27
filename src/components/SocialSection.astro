@@ -1,13 +1,25 @@
 ---
 import Icon from './Icon.astro';
-import { getSite } from '../data/site';
+import { getSite, url } from '../data/site';
 
 const site = await getSite();
+const hasGpgKey = site.gpgPublicKey.trim().length > 0;
 const isExternal = (value: string) => /^https?:\/\//i.test(value);
 ---
 
 <section>
-  <h1 class="hero-title">{site.heroTitle}</h1>
+  <h1 class="hero-title">
+    {site.heroTitle}{hasGpgKey && (
+      <span
+        class="hero-verified"
+        role="img"
+        aria-label="GPG public key available"
+        title="GPG public key available"
+      >
+        <Icon name="verified" size={21} />
+      </span>
+    )}
+  </h1>
   <p class="quote-text">{site.quoteText}</p>
 
   <div class="social-row">
@@ -44,4 +56,22 @@ const isExternal = (value: string) => /^https?:\/\//i.test(value);
       )
     }
   </div>
+
+  {
+    hasGpgKey && (
+      <div class="gpg-row">
+        <a
+          class="gpg-download"
+          href={url('/gpg.asc')}
+          download="gpg.asc"
+          title="Download GPG public key (.asc)"
+          aria-label="Download GPG public key (.asc)"
+        >
+          <Icon name="key" size={14} />
+          <span>GPG public key</span>
+          <Icon name="download" size={13} />
+        </a>
+      </div>
+    )
+  }
 </section>

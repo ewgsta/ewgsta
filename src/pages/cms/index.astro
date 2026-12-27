@@ -1,0 +1,37 @@
+---
+import Layout from '../../layouts/BaseLayout.astro';
+import '../../styles/cms.css';
+---
+
+<Layout title="Content Studio" noIndex cms>
+  <div
+    id="cms-root"
+    class="cms-root"
+    data-repo-owner="ewgsta"
+    data-repo-name="ewgsta"
+  >
+    <div class="cms-auth-wrap">
+      <div class="cms-auth-card cms-auth-card--loading">
+        <span class="cms-spinner" aria-hidden="true"></span>
+        <p class="cms-muted">Loading studio…</p>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { initCms } from '../../cms/app';
+
+  let cmsController: AbortController | null = null;
+
+  document.addEventListener('astro:page-load', () => {
+    cmsController?.abort();
+    cmsController = new AbortController();
+    initCms({ signal: cmsController.signal });
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    cmsController?.abort();
+    cmsController = null;
+  });
+</script>
