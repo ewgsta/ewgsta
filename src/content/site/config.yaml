@@ -2,21 +2,20 @@ postsLabel: Posts
 backToPostsLabel: ← Back to Posts
 siteTitle: Furkan (ewgsta)
 siteDescription: >-
-  Furkan (ewgsta) is a software engineer and open-source developer. Explore
-  projects, technical writing, and experiments in web development.
-siteUrl: https://www.ewgsta.me
+  Full-stack developer and open-source contributor.
+siteUrl: https://ewgsta.me
 siteLanguage: en
 siteAuthor: Furkan Can K.
 siteKeywords: >-
   Furkan, ewgsta, software engineer, open source, full-stack developer, web
   development, frontend, backend, programming, blog, portfolio, JavaScript,
-  TypeScript, React, Node.js, Rust, Go, Ruby
+  TypeScript, React, Node.js, Rust, Go, Ruby, Astro
 ogImage: /og-default.png
 logoUrl: /avatar.webp
 logoText: ''
 footerText: ''
 heroTitle: Furkan :3
-quoteText: "I'm a Software Engineer who develops open-source software."
+quoteText: "Full-stack developer and open-source contributor."
 findMeOnLabel: Find me on
 projectsLabel: Projects
 readMoreLabel: Read more
