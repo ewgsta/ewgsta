@@ -9,20 +9,36 @@ const isExternal = (value: string) => /^https?:\/\//i.test(value);
 
 <section>
   <h1 class="hero-title">
-    {site.heroTitle}{hasGpgKey && (
-      <span
-        class="hero-verified"
-        role="img"
-        aria-label="GPG public key available"
-        title="GPG public key available"
-      >
-        <Icon name="verified" size={21} />
-      </span>
-    )}
+    <span>{site.heroTitle}</span>
+    {
+      hasGpgKey && (
+        <span
+          class="hero-verified"
+          role="img"
+          aria-label="GPG public key available"
+          title="GPG public key available"
+        >
+          <Icon name="verified" size={28} />
+        </span>
+      )
+    }
   </h1>
   <p class="quote-text">{site.quoteText}</p>
 
   <div class="social-row">
+    {
+      hasGpgKey && (
+        <a
+          class="social-gpg"
+          href={url('/gpg.asc')}
+          download="gpg.asc"
+          title="Download GPG public key (.asc)"
+          aria-label="Download GPG public key (.asc)"
+        >
+          <Icon name="key" size={20} />
+        </a>
+      )
+    }
     <span class="find-me-text">{site.findMeOnLabel}</span>
 
     {
@@ -56,22 +72,4 @@ const isExternal = (value: string) => /^https?:\/\//i.test(value);
       )
     }
   </div>
-
-  {
-    hasGpgKey && (
-      <div class="gpg-row">
-        <a
-          class="gpg-download"
-          href={url('/gpg.asc')}
-          download="gpg.asc"
-          title="Download GPG public key (.asc)"
-          aria-label="Download GPG public key (.asc)"
-        >
-          <Icon name="key" size={14} />
-          <span>GPG public key</span>
-          <Icon name="download" size={13} />
-        </a>
-      </div>
-    )
-  }
 </section>

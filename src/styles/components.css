@@ -5,6 +5,9 @@
    ======================================== */
 
 .hero-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 4px;
   color: var(--foreground);
   font-size: 1.75rem;
@@ -16,9 +19,17 @@
 .hero-verified {
   display: inline-flex;
   align-items: center;
-  margin-left: 8px;
+  justify-content: center;
+  flex: none;
+  width: 1em;
+  height: 1em;
   color: var(--verified);
-  vertical-align: -0.16em;
+  line-height: 1;
+}
+
+.hero-verified svg {
+  width: 1em;
+  height: 1em;
 }
 
 .quote-text {
@@ -70,40 +81,6 @@
 .social-empty {
   color: var(--muted-foreground);
   font-size: 0.875rem;
-}
-
-.gpg-row {
-  margin-top: 10px;
-}
-
-.gpg-download {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted-foreground);
-  font-size: 0.78rem;
-  font-weight: 500;
-  line-height: 1.25;
-  transition: background-color var(--transition),
-    border-color var(--transition), color var(--transition);
-}
-
-.gpg-download:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-hover);
-  color: var(--foreground);
-}
-
-.gpg-download svg:last-child {
-  color: var(--subtle-foreground);
-}
-
-.gpg-download:hover svg:last-child {
-  color: var(--accent);
 }
 
 /* ========================================
