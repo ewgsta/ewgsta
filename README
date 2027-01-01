@@ -1,12 +1,11 @@
 Full-stack developer and open-source contributor. Most of my public repos are anime/manga stuff because I love it.
-Not actively shipping anything right now-mostly spending time on embedded systems.
+Not actively shipping anything right now—mostly spending time on embedded systems.
 
-| Category | Stack |
-| :--- | :--- |
-| Languages | TypeScript, JavaScript, Python, Go |
-| Frontend | Next.js, SvelteKit, React |
-| Backend & DB | Node.js, PostgreSQL, MongoDB |
-| Infra | Docker, Nginx, Caddy, Cloudflare |
+The languages and tools I use:
+Languages    TypeScript, JavaScript, Python, Go
+Frontend     Next.js, SvelteKit, React
+Backend/DB   Node.js, PostgreSQL, MongoDB
+Infra        Docker, Nginx, Caddy, Cloudflare
 
 Contact me on:
 - Web: https://ewgsta.me
